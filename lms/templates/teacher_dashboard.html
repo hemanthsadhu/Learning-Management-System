@@ -1,0 +1,342 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .dashboard-header {
+            background-color: #343a40;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+        }
+        .dashboard-container {
+            margin-top: 2rem;
+        }
+        .dashboard-card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+        /* Custom gradient background for navbar */
+        .navbar {
+        background: linear-gradient(to right, #e2bab0, #feb47b);
+        }
+        .navbar-brand {
+        font-weight: bold;
+        font-size: 1.5rem;
+        }
+        .nav-link {
+        color: white !important;
+    }
+
+
+
+
+
+    .chatbot-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .chatbot-container {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 320px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.3);
+            display: none;
+            flex-direction: column;
+        }
+        .chatbot-header {
+            background: #4CAF50;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+            font-weight: bold;
+        }
+        .chatbot-messages {
+            height: 250px;
+            overflow-y: auto;
+            padding: 10px;
+            font-size: 14px;
+        }
+        .chatbot-options, .chatbot-questions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px;
+        }
+        .chatbot-option, .chatbot-question, .back-button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .chatbot-option:hover, .chatbot-question:hover, .back-button:hover {
+            background: #388E3C;
+        }
+        .chatbot-input {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #ddd;
+            background: #f9f9f9;
+        }
+        .chatbot-input input {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 4px;
+            outline: none;
+            font-size: 14px;
+        }
+        .chatbot-input button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <header class="dashboard-header">
+        <h1>Teacher Dashboard</h1>
+        <h5 class="me-3">Welcome, {{ teacher_name }}</h5>
+    </header>
+    <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light">
+    <div class="container-fluid">
+      <!-- Brand -->
+      <a class="navbar-brand text-white" href="#">LMS</a>
+      <!-- Toggle button for small screens -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <!-- Navbar links -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <!-- Home -->
+          <li class="nav-item">
+            <a class="nav-link text-white active" href="#">Home</a>
+          </li>
+          <!-- Other Sections -->
+          
+          <li class="nav-item">
+            <a class="nav-link text-white" href="{% url 'teacher_progress' %}">Progress</a>
+          </li>
+          
+          
+          <li class="nav-item">
+            <a class="nav-link text-white" href="{% url 'settings' %}">settings</a>
+          </li>
+          
+        </ul>
+        <!-- Search bar -->
+        <form class="d-flex me-3" method="GET">
+          <input class="form-control me-2" type="search" name="q" placeholder="Search courses..." value="{{ query|default:'' }}">
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+        
+          <!-- Profile Icon -->
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+                <a href="{% url 'profile' %}" class="nav-link">
+                    {% if request.user.teacher.profile_picture %}
+                        <img src="{{ request.user.teacher.profile_picture.url }}" 
+                             alt="Profile" class="rounded-circle" 
+                             width="40" height="40">
+                    {% else %}
+                        <i class="bi bi-person-circle" style="font-size: 1.5rem;"></i>
+                    {% endif %}
+                </a>
+            </li>
+        </ul>
+        <!-- Logout Button -->
+        <a href="{% url 'logout' %}" class="btn btn-danger">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+    
+    <div class="container mt-5">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">
+          {% if query %}
+            🔍 Results for "{{ query }}"
+          {% else %}
+            📚 Your Courses
+          {% endif %}
+        </h3>
+        
+        <a href="{% url 'add_course' %}" class="btn btn-primary shadow-sm">➕ Add New Course</a>
+      </div>
+    
+      <!-- Change the grid size for smaller cards -->
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+        {% for course in courses %}
+        <div class="col">
+          <!-- Adjust max-width and padding to make card smaller -->
+          <div class="card h-100 p-2 border-0 shadow rounded-4" style="max-width: 280px; margin: auto; background: linear-gradient(to right, #fef9f9, #f0f4ff);">
+            
+            {% if course.thumbnail %}
+              <img src="{{ course.thumbnail.url }}" class="card-img-top rounded-3" style="height: 150px; object-fit: cover;" alt="Course Thumbnail">
+            {% else %}
+              <img src="{% static 'images/default_course_thumbnail.png' %}" class="card-img-top rounded-3" style="height: 150px; object-fit: cover;" alt="Default Thumbnail">
+            {% endif %}
+    
+            <div class="card-body">
+              <h6 class="card-title text-primary mb-2">{{ course.title }}</h6>
+            
+          
+            
+              <p class="card-text text-muted small">{{ course.description|truncatewords:15 }}</p>
+                   <!-- Instructor Name -->
+              <p class="text-muted small mb-1">
+                👨‍🏫 <strong>Instructor:</strong> {{ course.teacher.get_full_name|default:course.teacher.username }}
+              </p>
+              <div class="d-flex flex-wrap justify-content-between mt-2 gap-1">
+                <a href="{% url 'add_course_content' course.id %}" class="btn btn-success btn-sm px-2 py-1">➕Add</a>
+                <a href="{% url 'view_course' course.id %}" class="btn btn-outline-primary btn-sm px-2 py-1">👁️View</a>
+                <a href="{% url 'course_students_progress' course.id %}" class="btn btn-info btn-sm px-2 py-1">📊 Progress</a>
+                <a href="{% url 'course_forum' course.id %}" class="btn btn-outline-info btn-sm mt-2">💬 Forum</a>
+                <a href="{% url 'delete_course' course.id %}" class="btn btn-danger btn-sm px-3"
+                   onclick="return confirm('Are you sure you want to delete this course?');">🗑️ Delete</a>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col">
+          <p>No courses found. Click above to add one!</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    
+    
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+    <button class="chatbot-button" onclick="toggleChatbot()">💬</button>
+    
+    <div class="chatbot-container" id="chatbot">
+        <div class="chatbot-header">Chatbot Assistant</div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <p>👋 Hi! How can I help you?</p>
+        </div>
+        <div class="chatbot-options" id="chatbot-options">
+            <button class="chatbot-option" onclick="showQuestions('course')">📚 Course Queries</button>
+            <button class="chatbot-option" onclick="showQuestions('assignment')">📝 Assignment & Exam</button>
+            <button class="chatbot-option" onclick="showQuestions('tech')">🔧 Technical Support</button>
+            <button class="chatbot-option" onclick="showQuestions('reminder')">🔔 Notifications & Reminders</button>
+            <button class="chatbot-option" onclick="showAnswer('contact')">📞 Contact Support</button>
+        </div>
+        <div class="chatbot-questions" id="chatbot-questions" style="display: none;"></div>
+        <button class="back-button" id="back-button" onclick="showMainMenu()" style="display: none;">⬅ Back</button>
+        
+        <!-- User Input for Chatbot -->
+        <div class="chatbot-input">
+            <input type="text" id="chat-input" placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+    
+    <script>
+        function toggleChatbot() {
+            var chatbot = document.getElementById("chatbot");
+            chatbot.style.display = chatbot.style.display === "flex" ? "none" : "flex";
+        }
+    
+        function showQuestions(category) {
+            document.getElementById("chatbot-options").style.display = "none"; // Hide main menu
+            document.getElementById("back-button").style.display = "block"; // Show back button
+            
+            var questions = {
+                "course": ["How do I enroll in a course?", "Where can I find my enrolled courses?", "What are the available courses?"],
+                "assignment": ["When is my next assignment due?", "How do I submit an assignment?", "Where can I find my grades?"],
+                "tech": ["How do I reset my password?", "Why am I not receiving the OTP?", "How do I report a bug?"],
+                "reminder": ["Do I have any pending assignments?", "When is my next class?", "How do I set up notifications?"]
+            };
+            
+            var questionContainer = document.getElementById("chatbot-questions");
+            questionContainer.innerHTML = "";
+            questions[category].forEach(q => {
+                questionContainer.innerHTML += `<button class='chatbot-question' onclick='showAnswer("${q}")'>${q}</button>`;
+            });
+    
+            questionContainer.style.display = "flex";
+        }
+    
+        function showAnswer(question) {
+            var responses = {
+                "How do I enroll in a course?": "Go to the Courses section and click 'Enroll' on your desired course.",
+                "Where can I find my enrolled courses?": "Check the 'My Courses' tab in your dashboard.",
+                "What are the available courses?": "Courses available: Python, Java, Web Development, Data Science.",
+                "When is my next assignment due?": "You can check your upcoming assignments in the 'Assignments' section.",
+                "How do I submit an assignment?": "Click on 'Submit' under the respective assignment and upload your file.",
+                "Where can I find my grades?": "Grades are available under the 'Grades' tab in your dashboard.",
+                "How do I reset my password?": "Click 'Forgot Password' on the login page and follow the steps.",
+                "Why am I not receiving the OTP?": "Check your spam folder or request a new OTP.",
+                "How do I report a bug?": "Go to 'Help & Support' and submit a report.",
+                "Do I have any pending assignments?": "Check the 'Assignments' tab for pending work.",
+                "When is my next class?": "Your upcoming classes are listed under 'Schedule'.",
+                "How do I set up notifications?": "Go to 'Settings' > 'Notifications' to customize your alerts.",
+                "contact": "📞 Contact Support: +1 800 123 4567"
+            };
+    
+            var messageContainer = document.getElementById("chatbot-messages");
+            messageContainer.innerHTML += `<p><strong>You:</strong> ${question}</p>`;
+            messageContainer.innerHTML += `<p><strong>Bot:</strong> ${responses[question] || "I am not sure about that. Please contact support."}</p>`;
+            messageContainer.scrollTop = messageContainer.scrollHeight;
+        }
+    
+        function showMainMenu() {
+            document.getElementById("chatbot-options").style.display = "flex"; // Show main options
+            document.getElementById("chatbot-questions").style.display = "none"; // Hide question buttons
+            document.getElementById("back-button").style.display = "none"; // Hide back button
+        }
+
+        function sendMessage() {
+            var inputField = document.getElementById("chat-input");
+            var message = inputField.value.trim();
+            if (message === "") return;
+
+            showAnswer(message);
+            inputField.value = "";
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        }  
+    </script>
+</body>
+</html>
